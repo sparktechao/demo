@@ -1,0 +1,152 @@
+<div class="subscribe-page">
+  <header class="subscribe-header">
+    <button class="back-btn" (click)="goToChat()" aria-label="Voltar ao chat">
+      <lucide-icon [img]="icons.ArrowLeft" [size]="18"></lucide-icon>
+      <span>Voltar à conversa</span>
+    </button>
+    <span class="brand">Mestre Ndaka</span>
+  </header>
+
+  <main class="subscribe-main">
+    <section class="hero">
+      <h1>Continue a sua conversa</h1>
+      <p>
+        O crédito gratuito permite experimentar todas as funcionalidades do Mestre Ndaka.
+        Quando se esgotar, escolha um dos planos abaixo para continuar a obter respostas
+        sobre legislação laboral, segurança social e IRT em Angola.
+      </p>
+      <div class="current-credit">
+        <span class="label">Crédito remanescente</span>
+        <span
+          class="value"
+          [class.depleted]="creditRemaining() <= 0"
+          [class.low]="creditRemaining() > 0 && creditRemaining() < initialCredit * 0.2"
+        >
+          {{ formatKz(creditRemaining()) }}
+        </span>
+      </div>
+    </section>
+
+    @if (successMessage()) {
+      <div class="success-banner" role="status" aria-live="polite">
+        <lucide-icon [img]="icons.Check" [size]="16"></lucide-icon>
+        <span>{{ successMessage() }}</span>
+      </div>
+    }
+
+    <section class="plans" aria-label="Planos disponíveis">
+      @for (plan of plans; track plan.id) {
+        <article class="plan-card" [class.highlighted]="plan.highlighted">
+          @if (plan.highlighted) {
+            <div class="plan-badge">
+              <lucide-icon [img]="icons.Sparkles" [size]="12"></lucide-icon>
+              <span>Mais popular</span>
+            </div>
+          }
+          <header class="plan-header">
+            <h2>{{ plan.name }}</h2>
+            <p class="plan-tagline">{{ plan.tagline }}</p>
+          </header>
+          <div class="plan-price">
+            <span class="amount">{{ plan.priceLabel }}</span>
+            @if (plan.pricePeriod) {
+              <span class="period">{{ plan.pricePeriod }}</span>
+            }
+          </div>
+          <ul class="plan-features">
+            @for (feature of plan.features; track $index) {
+              <li>
+                <lucide-icon [img]="icons.Check" [size]="14"></lucide-icon>
+                <span>{{ feature }}</span>
+              </li>
+            }
+          </ul>
+          <button
+            class="plan-btn"
+            [class.primary]="plan.ctaKind === 'primary'"
+            [class.outline]="plan.ctaKind === 'outline' || plan.ctaKind === 'contact'"
+            [disabled]="plan.ctaKind === 'disabled'"
+            (click)="onCtaClick(plan)"
+          >
+            @if (plan.ctaKind === 'contact') {
+              <lucide-icon [img]="icons.Mail" [size]="14"></lucide-icon>
+            }
+            <span>{{ plan.ctaLabel }}</span>
+          </button>
+        </article>
+      }
+    </section>
+
+    <section class="test-mode">
+      <header class="test-mode-header">
+        <h3>Modo de teste</h3>
+        <p>
+          Adicione crédito sem pagamento real para validar o produto.
+          Esta secção será removida em produção.
+        </p>
+      </header>
+      <div class="test-buttons">
+        <button (click)="simulateTopup(2000)">+ Kz 2.000</button>
+        <button (click)="simulateTopup(5000)">+ Kz 5.000</button>
+        <button (click)="simulateTopup(10000)">+ Kz 10.000</button>
+        <button (click)="simulateTopup(50000)">+ Kz 50.000</button>
+      </div>
+    </section>
+
+    <section class="faq" aria-label="Perguntas frequentes">
+      <h3>Perguntas frequentes</h3>
+      <details>
+        <summary>Como é calculado o consumo de crédito?</summary>
+        <p>
+          O custo de cada pergunta varia com o tamanho do contexto legal injectado e da
+          resposta gerada. O sistema é tarifado em USD pelo modelo de IA subjacente
+          (Anthropic Claude) e convertido para Kwanzas à taxa de
+          <strong>1 USD = {{ kzRate }} Kz</strong>. O consumo médio de uma pergunta com
+          resposta substantiva ronda os Kz 15-30.
+        </p>
+      </details>
+      <details>
+        <summary>O que acontece se cancelar a subscrição?</summary>
+        <p>
+          O crédito remanescente fica disponível até ao fim do período pago em curso.
+          Não há renovação automática após cancelamento. Pode reactivar a qualquer
+          momento.
+        </p>
+      </details>
+      <details>
+        <summary>Os meus dados são confidenciais?</summary>
+        <p>
+          As conversas com o Mestre Ndaka são privadas e tratadas de acordo com a Lei
+          n.º 22/11 — Lei de Protecção de Dados Pessoais. Não são partilhadas com
+          terceiros nem usadas para treinar modelos.
+        </p>
+      </details>
+      <details>
+        <summary>Posso receber factura formal para a minha empresa?</summary>
+        <p>
+          Sim. O plano Empresarial inclui factura formal com NIF da empresa, integração
+          com sistemas de contabilidade e pagamento por transferência bancária ou multicaixa.
+        </p>
+      </details>
+      <details>
+        <summary>O Mestre Ndaka substitui um advogado?</summary>
+        <p>
+          Não. O Mestre Ndaka é uma ferramenta de consulta sobre legislação. Para
+          decisões em casos concretos, recomenda-se sempre a consulta de um advogado
+          ou consultor laboral qualificado.
+        </p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="subscribe-footer">
+    <div class="footer-trust">
+      <lucide-icon [img]="icons.ShieldCheck" [size]="14"></lucide-icon>
+      <span>Pagamentos seguros · Cancele a qualquer momento</span>
+    </div>
+    <p class="footer-disclaimer">
+      Mestre Ndaka é uma ferramenta de consulta sobre legislação laboral angolana.
+      Não substitui aconselhamento jurídico em casos específicos.
+    </p>
+  </footer>
+</div>

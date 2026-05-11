@@ -1,0 +1,360 @@
+<div class="chat" [class.sidebar-open]="sidebarOpen()">
+  <div class="backdrop" (click)="closeSidebar()"></div>
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <h1 class="brand-name">Mestre Ndaka</h1>
+        <p class="brand-tagline">Legislação laboral · Angola</p>
+      </div>
+      <button class="icon-btn close-sidebar" (click)="closeSidebar()" aria-label="Fechar menu">
+        <lucide-icon [img]="icons.X" [size]="18"></lucide-icon>
+      </button>
+    </div>
+    <button class="new-session" (click)="newSession()">
+      <lucide-icon [img]="icons.Plus" [size]="16"></lucide-icon>
+      <span>Nova conversa</span>
+    </button>
+    <ul class="sessions">
+      @for (session of sessions(); track session.id) {
+        <li
+          [class.active]="session.id === currentId()"
+          (click)="selectSession(session.id)"
+        >
+          <span class="title">{{ titleFor(session) }}</span>
+          <button class="delete" (click)="deleteSession(session.id, $event)" aria-label="Eliminar conversa">
+            <lucide-icon [img]="icons.X" [size]="14"></lucide-icon>
+          </button>
+        </li>
+      }
+    </ul>
+
+    @if (sources(); as src) {
+      <div class="sources">
+        <button class="sources-toggle" (click)="toggleSources()">
+          <span class="sources-label">
+            <lucide-icon [img]="icons.BookOpen" [size]="14"></lucide-icon>
+            <span>Fontes ({{ src.sources.length }})</span>
+          </span>
+          <lucide-icon class="chevron" [class.open]="sourcesOpen()" [img]="icons.ChevronDown" [size]="14"></lucide-icon>
+        </button>
+        @if (sourcesOpen()) {
+          <ul class="sources-list">
+            @for (s of src.sources; track s.name) {
+              <li>
+                <span class="src-name">{{ s.name }}</span>
+                <span class="src-size">{{ formatBytes(s.size) }}</span>
+              </li>
+            }
+          </ul>
+          <button class="reload" (click)="reloadSources()">
+            <lucide-icon [img]="icons.RotateCw" [size]="13"></lucide-icon>
+            <span>Recarregar</span>
+          </button>
+        }
+      </div>
+    }
+  </aside>
+
+  <main class="conversation">
+    <header class="topbar">
+      <button class="icon-btn hamburger" (click)="toggleSidebar()" aria-label="Abrir menu">
+        <lucide-icon [img]="icons.Menu" [size]="20"></lucide-icon>
+      </button>
+      <span class="topbar-title">
+        <span class="topbar-brand">Mestre Ndaka</span>
+        <span class="topbar-divider">·</span>
+        <span class="topbar-sub">Legislação Laboral Angolana</span>
+      </span>
+      <button class="icon-btn export-btn" (click)="exportPdf()" [disabled]="messages().length === 0" aria-label="Exportar PDF" title="Exportar conversa como PDF">
+        <lucide-icon [img]="icons.Download" [size]="18"></lucide-icon>
+      </button>
+      <span
+        class="credit-chip"
+        [class.low]="creditLow()"
+        [class.depleted]="creditDepleted()"
+        [title]="'Crédito gratuito remanescente'"
+      >
+        {{ formatKzAmount(creditRemainingKz()) }}
+      </span>
+
+      @if (sessionTurns() > 0) {
+        <button
+          class="usage-chip"
+          (click)="toggleUsagePanel()"
+          [attr.aria-expanded]="usagePanelOpen()"
+          [title]="'Sessão: ' + sessionTurns() + ' turnos · clica para detalhes'"
+        >
+          <span class="usage-tokens">
+            ↑{{ formatTokens(sessionUsage().inputTokens) }}
+            @if (sessionUsage().cacheReadTokens > 0) {
+              <span class="cache">⚡{{ formatTokens(sessionUsage().cacheReadTokens) }}</span>
+            }
+            ↓{{ formatTokens(sessionUsage().outputTokens) }}
+          </span>
+          <span class="usage-cost">~{{ formatKz(sessionCostUsd()) }}</span>
+        </button>
+      }
+    </header>
+
+    @if (usagePanelOpen() && sessionTurns() > 0) {
+      <div class="usage-panel" role="dialog" aria-label="Detalhes de uso de tokens">
+        <div class="usage-panel-header">
+          <span class="usage-panel-title">Uso desta sessão</span>
+          <button class="usage-panel-close" (click)="toggleUsagePanel()" aria-label="Fechar">
+            <lucide-icon [img]="icons.X" [size]="14"></lucide-icon>
+          </button>
+        </div>
+        <table class="usage-panel-table">
+          <tr>
+            <td>Turnos</td>
+            <td>{{ sessionTurns() }}</td>
+          </tr>
+          <tr>
+            <td>Input (novo)</td>
+            <td>{{ formatTokens(sessionUsage().inputTokens) }}</td>
+          </tr>
+          <tr>
+            <td>Cache hit ⚡</td>
+            <td>{{ formatTokens(sessionUsage().cacheReadTokens) }}</td>
+          </tr>
+          <tr>
+            <td>Cache write</td>
+            <td>{{ formatTokens(sessionUsage().cacheCreationTokens) }}</td>
+          </tr>
+          <tr>
+            <td>Output</td>
+            <td>{{ formatTokens(sessionUsage().outputTokens) }}</td>
+          </tr>
+          <tr class="usage-panel-divider">
+            <td>Cache hit ratio</td>
+            <td>{{ cacheHitRate().toFixed(0) }}%</td>
+          </tr>
+          <tr>
+            <td>Custo estimado</td>
+            <td><strong>{{ formatKz(sessionCostUsd()) }}</strong></td>
+          </tr>
+          @if (usage(); as last) {
+            <tr class="usage-panel-divider">
+              <td colspan="2" class="usage-panel-section">Último turno</td>
+            </tr>
+            <tr>
+              <td>↑ {{ formatTokens(last.inputTokens) }}</td>
+              <td>↓ {{ formatTokens(last.outputTokens) }}</td>
+            </tr>
+            <tr>
+              <td colspan="2" class="usage-panel-cache">
+                ⚡ {{ formatTokens(last.cacheReadTokens) }} cache hit ·
+                + {{ formatTokens(last.cacheCreationTokens) }} cache write
+              </td>
+            </tr>
+          }
+        </table>
+        <div class="usage-panel-footer">
+          Custo aproximado em Kwanzas, à taxa de 1 USD = {{ kzRate }} Kz.
+          Valor real pode variar com promoções, contratos da Anthropic e flutuações cambiais.
+        </div>
+        <button class="usage-panel-reset" (click)="resetCredit()" title="Apenas para teste — repõe o crédito a {{ initialCreditKz }} Kz">
+          <lucide-icon [img]="icons.RotateCw" [size]="12"></lucide-icon>
+          <span>Repor crédito de teste</span>
+        </button>
+      </div>
+    }
+
+    <div class="messages" #messagesEl (scroll)="onMessagesScroll()" (click)="onMessagesClick($event)" (mouseover)="onMessagesMouseOver($event)" (mouseout)="onMessagesMouseOut($event)">
+      @for (msg of messages(); track $index) {
+        <div class="message" [class.user]="msg.role === 'user'" [class.assistant]="msg.role === 'assistant'">
+          <div class="role">
+            {{ msg.role === 'user' ? 'Você' : 'Mestre Ndaka' }}
+            @if (msg.role === 'assistant' && voice.synthesisSupported) {
+              <button class="speak-btn" (click)="toggleSpeak($index, msg.content)" [class.active]="speakingIndex() === $index" aria-label="Ler em voz alta">
+                <lucide-icon [img]="speakingIndex() === $index ? icons.Square : icons.Volume2" [size]="14"></lucide-icon>
+              </button>
+            }
+          </div>
+          @if (msg.role === 'assistant') {
+            @let parsed = parseAssistant(msg.content);
+            <div class="content markdown" [innerHTML]="parsed.clean | markdown"></div>
+            @if (parsed.followups.length > 0 && $index === messages().length - 1) {
+              <div class="followups">
+                @for (q of parsed.followups; track $index) {
+                  <button class="followup-chip" (click)="sendFollowup(q)" [disabled]="busy() || creditDepleted()">{{ q }}</button>
+                }
+              </div>
+            }
+          } @else {
+            <div class="content">{{ msg.content }}</div>
+          }
+        </div>
+      }
+
+      @if (thinking()) {
+        <div class="message assistant">
+          <div class="role">Mestre Ndaka</div>
+          <div class="thinking-indicator" aria-live="polite">
+            <span class="thinking-text">A elaborar resposta</span>
+            <span class="thinking-dots" aria-hidden="true">
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+            </span>
+          </div>
+        </div>
+      }
+
+      @if (busy() && stuckLevel() !== 'none') {
+        <div class="stuck-banner" [class.hard]="stuckLevel() === 'stuck'" role="alert">
+          @if (stuckLevel() === 'slow') {
+            <span class="stuck-text">A resposta está a demorar mais que o habitual…</span>
+          } @else {
+            <span class="stuck-text">A ligação parece ter parado. Pode cancelar e tentar de novo.</span>
+            <button type="button" class="stuck-cancel" (click)="cancel()">Cancelar</button>
+          }
+        </div>
+      }
+
+      @if (streamBlocks().length > 0) {
+        <div class="message assistant">
+          <div class="role">Mestre Ndaka</div>
+          @for (block of streamBlocks(); track $index) {
+            @switch (block.type) {
+              @case ('text') {
+                <div class="content markdown">
+                  <span [innerHTML]="block.text | markdown"></span>
+                  @if ($last) { <span class="cursor">▍</span> }
+                </div>
+              }
+              @case ('tool_pending') {
+                <div class="tool-card pending">
+                  <lucide-icon class="tool-spinner" [img]="icons.Loader" [size]="18"></lucide-icon>
+                  <div class="tool-name">A calcular: {{ toolLabel(block.name) }}…</div>
+                </div>
+              }
+              @case ('tool') {
+                <div class="tool-card">
+                  <div class="tool-header">
+                    <lucide-icon [img]="icons.Calculator" [size]="14"></lucide-icon>
+                    <span class="tool-name">{{ toolLabel(block.name) }}</span>
+                  </div>
+                  <div class="tool-result">{{ block.result.resultado }}</div>
+                  <table class="tool-details">
+                    @for (entry of detailEntries(block.result.detalhes); track $index) {
+                      <tr>
+                        <td>{{ entry[0] }}</td>
+                        <td>{{ entry[1] }}</td>
+                      </tr>
+                    }
+                  </table>
+                  <div class="tool-foundation">
+                    <strong>Fundamento:</strong> {{ block.result.fundamento }}
+                  </div>
+                </div>
+              }
+            }
+          }
+        </div>
+      }
+    </div>
+
+    @if (showScrollButton()) {
+      <button class="scroll-to-bottom" (click)="scrollToBottom()" aria-label="Ir para o fim">
+        <lucide-icon [img]="icons.ArrowDown" [size]="18"></lucide-icon>
+      </button>
+    }
+
+    @if (hoverArticleN() !== null && hoverPosition(); as pos) {
+      <div
+        class="article-preview"
+        [style.left.px]="pos.left"
+        [style.top.px]="pos.top"
+        (mouseenter)="onPreviewEnter()"
+        (mouseleave)="onPreviewLeave()"
+      >
+        <div class="preview-header">Artigo {{ hoverArticleN() }}.º</div>
+        @if (hoverLoading()) {
+          <div class="preview-loading">A carregar…</div>
+        } @else {
+          @for (a of hoverArticles(); track $index) {
+            <div class="preview-entry">
+              @if (a.source) { <div class="preview-source">{{ a.source }}</div> }
+              <div class="preview-title">{{ a.title }}</div>
+              <div class="preview-text" [innerHTML]="truncateText(a.text) | markdown"></div>
+            </div>
+          }
+          <div class="preview-hint">Clica para abrir completo</div>
+        }
+      </div>
+    }
+
+    @if (articleLoading() || openedArticles().length > 0) {
+      <div class="article-modal" (click)="closeArticle()">
+        <div class="article-content" (click)="$event.stopPropagation()">
+          <button class="close" (click)="closeArticle()" aria-label="Fechar">
+            <lucide-icon [img]="icons.X" [size]="20"></lucide-icon>
+          </button>
+          @if (articleLoading()) {
+            <div class="article-loading">A carregar artigo…</div>
+          } @else {
+            <div class="article-modal-header">
+              <h2>Artigo {{ openedArticleNumber() }}.º</h2>
+              @if (openedArticles().length > 1) {
+                <span class="multi-hint">{{ openedArticles().length }} resultados em diplomas diferentes</span>
+              }
+            </div>
+            @for (a of openedArticles(); track $index) {
+              <div class="article-entry">
+                @if (a.source) { <div class="article-source">{{ a.source }}</div> }
+                <h3>{{ a.title }}</h3>
+                <div class="article-text" [innerHTML]="a.text | markdown"></div>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    }
+
+    @if (creditDepleted()) {
+      <div class="paywall-banner" role="alert">
+        <div class="paywall-text">
+          <strong>Crédito de teste esgotado</strong>
+          <span>Para continuar a conversar com o Mestre Ndaka, subscreva um plano.</span>
+        </div>
+        <button type="button" class="paywall-btn" (click)="openSubscribe()">
+          Subscrever
+        </button>
+      </div>
+    }
+
+    <form class="composer" (submit)="$event.preventDefault(); send()">
+      <textarea
+        rows="3"
+        [placeholder]="
+          creditDepleted()
+            ? 'Crédito esgotado — subscreva para continuar.'
+            : (listening() ? 'A ouvir…' : 'Pergunte ao Mestre Ndaka sobre a Lei Geral do Trabalho...')
+        "
+        [ngModel]="input()"
+        (ngModelChange)="input.set($event)"
+        (keydown)="onEnter($event)"
+        name="message"
+        [disabled]="busy() || creditDepleted()"
+      ></textarea>
+      @if (voice.recognitionSupported) {
+        <button type="button" class="mic-btn" [class.recording]="listening()" (click)="toggleListening()" [disabled]="busy() || creditDepleted()" aria-label="Falar">
+          <lucide-icon [img]="listening() ? icons.Square : icons.Mic" [size]="18"></lucide-icon>
+        </button>
+      }
+      @if (busy()) {
+        <button type="button" class="cancel" (click)="cancel()">
+          <lucide-icon [img]="icons.Square" [size]="14"></lucide-icon>
+          <span>Parar</span>
+        </button>
+      } @else {
+        <button type="submit" [disabled]="!canSend()">
+          <lucide-icon [img]="icons.Send" [size]="14"></lucide-icon>
+          <span>Enviar</span>
+        </button>
+      }
+    </form>
+  </main>
+</div>

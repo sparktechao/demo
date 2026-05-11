@@ -1,0 +1,183 @@
+/* ============================================
+   Mestre Ndaka — Editorial Scholar Design System
+   ============================================ */
+
+:root {
+  /* Surfaces — paleta quente, papel/creme */
+  --bg: #fafaf7;
+  --bg-elevated: #ffffff;
+  --bg-soft: #f4f2ec;
+  --bg-softer: #f8f6f1;
+  --bg-deep: #efece4;
+
+  /* Borders */
+  --border: #e7e4dc;
+  --border-soft: #f0ede5;
+  --border-strong: #d4d1c7;
+
+  /* Texto — cinzentos quentes, evitar preto puro */
+  --text: #1c1917;
+  --text-soft: #44403c;
+  --text-muted: #78716c;
+  --text-faint: #a8a29e;
+
+  /* Acentos */
+  --accent: #1c1917;
+  --accent-text: #fafaf7;
+  --accent-hover: #292524;
+  --gold: #b45309;
+  --gold-soft: #fbbf24;
+  --gold-bg: rgba(180, 83, 9, 0.08);
+  --gold-border: rgba(180, 83, 9, 0.22);
+
+  /* Estados */
+  --danger: #b91c1c;
+  --danger-bg: rgba(185, 28, 28, 0.08);
+  --highlight: #15803d;
+  --highlight-bg: rgba(21, 128, 61, 0.1);
+  --warning: #a16207;
+  --warning-bg: rgba(161, 98, 7, 0.12);
+
+  /* Links e referências */
+  --link: #b45309;
+  --link-hover: #92400e;
+
+  /* Código */
+  --code-bg: #f4f2ec;
+  --code-text: #9a3412;
+  --pre-bg: #1c1917;
+  --pre-text: #fafaf7;
+
+  /* Sombras */
+  --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.04);
+  --shadow-md: 0 4px 12px rgba(28, 25, 23, 0.06), 0 2px 4px rgba(28, 25, 23, 0.04);
+  --shadow-lg: 0 12px 32px rgba(28, 25, 23, 0.08), 0 4px 12px rgba(28, 25, 23, 0.06);
+  --shadow-xl: 0 24px 56px rgba(28, 25, 23, 0.12), 0 8px 24px rgba(28, 25, 23, 0.08);
+
+  /* Tipografia */
+  --font-serif: 'Instrument Serif', 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c0a09;
+    --bg-elevated: #1c1917;
+    --bg-soft: #1c1917;
+    --bg-softer: #15120f;
+    --bg-deep: #292524;
+
+    --border: #3d3935;
+    --border-soft: #292524;
+    --border-strong: #57534e;
+
+    --text: #fafaf7;
+    --text-soft: #e7e5e0;
+    --text-muted: #a8a29e;
+    --text-faint: #78716c;
+
+    --accent: #fafaf7;
+    --accent-text: #1c1917;
+    --accent-hover: #e7e5e0;
+    --gold: #fbbf24;
+    --gold-soft: #fcd34d;
+    --gold-bg: rgba(251, 191, 36, 0.1);
+    --gold-border: rgba(251, 191, 36, 0.28);
+
+    --danger: #f87171;
+    --danger-bg: rgba(248, 113, 113, 0.1);
+    --highlight: #4ade80;
+    --highlight-bg: rgba(74, 222, 128, 0.1);
+    --warning: #fbbf24;
+    --warning-bg: rgba(251, 191, 36, 0.12);
+
+    --link: #fbbf24;
+    --link-hover: #fcd34d;
+
+    --code-bg: #292524;
+    --code-text: #fbbf24;
+    --pre-bg: #0c0a09;
+    --pre-text: #fafaf7;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.4);
+    --shadow-xl: 0 24px 56px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-feature-settings: 'cv11', 'ss01', 'ss03';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Article reference buttons (inserted via innerHTML in markdown pipe) */
+.article-ref {
+  display: inline-flex;
+  align-items: baseline;
+  background: transparent;
+  border: none;
+  padding: 0 2px;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.02em;
+  color: var(--gold);
+  cursor: pointer;
+  text-decoration: none;
+  border-bottom: 1px dotted var(--gold);
+  transition: all 0.12s ease-out;
+  letter-spacing: 0.01em;
+}
+
+.article-ref:hover {
+  color: var(--link-hover);
+  background: var(--gold-bg);
+  border-bottom-style: solid;
+  border-radius: 2px;
+}
+
+.article-ref:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Selecção de texto refinada */
+::selection {
+  background: var(--gold-bg);
+  color: var(--text);
+}
+
+/* Scrollbars subtis */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+  border: 2px solid var(--bg);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
